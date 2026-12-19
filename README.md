@@ -1,6 +1,6 @@
 # NEON RANGE // 60
 
-A 2D neon-lit cyber shooting gallery built with plain **HTML5 Canvas, CSS, and vanilla JavaScript**. No build step or external dependencies required.
+A 2D arcade-style shooting gallery built with **HTML5 Canvas, CSS, and vanilla JavaScript** featuring a crisp white background and gleaming gold targets. Zero external dependencies required.
 
 ## Features
 - **60-Second Escalating Arcade Round** across 3 depth lanes with moving rails, hinged pop-up targets, spotlight cones, and final-15-second overdrive pulse.
@@ -26,10 +26,16 @@ A 2D neon-lit cyber shooting gallery built with plain **HTML5 Canvas, CSS, and v
 | Toggle Audio | `M` |
 
 ## Run Locally
-Open `index.html` directly in any modern browser, or serve the folder locally:
+Start the local dev server with Node/npm:
 
 ```powershell
-python -m http.server 8080 --bind 127.0.0.1
+npm run dev
 ```
 
-Then visit http://127.0.0.1:8080.
+Then visit http://127.0.0.1:8080 (or open `index.html` directly in any browser).
+
+You can also run syntax checks with:
+
+```powershell
+npm run check
+```

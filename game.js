@@ -22,8 +22,8 @@
       shake: 3.5,
       bullseyeMult: 2,
       pierceRadius: 0,
-      color: '#00f0ff',
-      glow: 'rgba(0, 240, 255, 0.55)',
+      color: '#b8860b',
+      glow: 'rgba(184, 134, 11, 0.45)',
     },
     {
       id: 'smg',
@@ -42,8 +42,8 @@
       shake: 2.6,
       bullseyeMult: 1.75,
       pierceRadius: 0,
-      color: '#ffbe0b',
-      glow: 'rgba(255, 190, 11, 0.5)',
+      color: '#d98200',
+      glow: 'rgba(217, 130, 0, 0.45)',
     },
     {
       id: 'sniper',
@@ -62,8 +62,8 @@
       shake: 9.5,
       bullseyeMult: 2.25,
       pierceRadius: 16,
-      color: '#ff2a85',
-      glow: 'rgba(255, 42, 133, 0.65)',
+      color: '#7a5400',
+      glow: 'rgba(122, 84, 0, 0.5)',
     },
   ];
 
@@ -405,7 +405,7 @@
         speedMult: 1.28,
         barricadeH: 22,
         baseRadius: Math.min(34, Math.max(22, height * 0.044)),
-        glowColor: 'rgba(0, 240, 255, 0.28)',
+        glowColor: 'rgba(184, 134, 11, 0.28)',
       },
       {
         index: 1,
@@ -414,7 +414,7 @@
         speedMult: 1.0,
         barricadeH: 30,
         baseRadius: Math.min(39, Math.max(26, height * 0.05)),
-        glowColor: 'rgba(255, 42, 133, 0.26)',
+        glowColor: 'rgba(201, 147, 0, 0.34)',
       },
       {
         index: 2,
@@ -423,18 +423,18 @@
         speedMult: 0.85,
         barricadeH: 38,
         baseRadius: Math.min(43, Math.max(29, height * 0.055)),
-        glowColor: 'rgba(255, 190, 11, 0.24)',
+        glowColor: 'rgba(154, 109, 0, 0.38)',
       },
     ];
 
-    ambientDust = Array.from({ length: 46 }, () => ({
+    ambientDust = Array.from({ length: 28 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height * 0.85,
-      r: 0.8 + Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 14,
-      vy: -6 - Math.random() * 14,
-      alpha: 0.14 + Math.random() * 0.35,
-      color: Math.random() > 0.5 ? '#00f0ff' : '#ff2a85',
+      r: 0.8 + Math.random() * 1.6,
+      vx: (Math.random() - 0.5) * 10,
+      vy: -4 - Math.random() * 10,
+      alpha: 0.14 + Math.random() * 0.22,
+      color: Math.random() > 0.4 ? '#d4a017' : '#f4b400',
     }));
 
     pointerX = Math.min(width, Math.max(0, pointerX));
@@ -747,7 +747,7 @@
     ws.reloading = true;
     ws.reloadProgress = 0;
     sfx.playReloadStart();
-    addFloatingText(pointerX, pointerY - 26, 'RELOADING', '#ffbe0b', 13, 0.55);
+    addFloatingText(pointerX, pointerY - 26, 'RELOADING', '#b8860b', 13, 0.55);
     updateWeaponDock();
   }
 
@@ -828,12 +828,12 @@
     if (hits.length === 0) {
       // Missed shot: break combo and spawn spark decal
       if (streak > 0) {
-        addFloatingText(sx, sy - 22, 'COMBO LOST', '#ff6b81', 12, 0.7);
+        addFloatingText(sx, sy - 22, 'COMBO LOST', '#c62828', 12, 0.7);
       }
       streak = 0;
       sfx.playMiss();
       spawnMissDecal(sx, sy, w.color);
-      spawnParticles(sx, sy, '#9ec4ff', 7, 130, 0.3);
+      spawnParticles(sx, sy, '#8c6d1f', 7, 130, 0.3);
     } else {
       let hostileHitCount = 0;
       let hitCivilian = false;
@@ -854,9 +854,9 @@
           hitmarkerType = 'civilian';
           hitmarkerTimer = 0.24;
           sfx.playHit('civilian', false, false);
-          spawnParticles(sx, sy, '#ff3b5c', 18, 220, 0.52);
-          shockwaves.push({ x: geom.cx, y: geom.cy, r: 8, maxR: geom.r * 2.1, color: '#ff3b5c', life: 0.28, maxLife: 0.28 });
-          addFloatingText(geom.cx, geom.cy - geom.r - 10, '−150 CIVILIAN!', '#ff3b5c', 17, 0.95);
+          spawnParticles(sx, sy, '#c62828', 18, 220, 0.52);
+          shockwaves.push({ x: geom.cx, y: geom.cy, r: 8, maxR: geom.r * 2.1, color: '#c62828', life: 0.28, maxLife: 0.28 });
+          addFloatingText(geom.cx, geom.cy - geom.r - 10, '−150 CIVILIAN!', '#c62828', 17, 0.95);
           continue;
         }
 
@@ -872,8 +872,8 @@
           hitmarkerType = 'armor';
           hitmarkerTimer = 0.16;
           sfx.playHit('armor_crack', false, false);
-          spawnParticles(sx, sy, '#ffbe0b', 14, 190, 0.42);
-          addFloatingText(geom.cx, geom.cy - geom.r - 6, 'CRACKED!', '#ffbe0b', 14, 0.65);
+          spawnParticles(sx, sy, '#c98a00', 14, 190, 0.42);
+          addFloatingText(geom.cx, geom.cy - geom.r - 6, 'CRACKED!', '#9a6d00', 14, 0.65);
           continue;
         }
 
@@ -896,7 +896,7 @@
         target.state = 'falling';
 
         const isBonus = target.type === 'bonus';
-        const burstColor = isBonus ? '#00f0ff' : target.type === 'armored' ? '#ffbe0b' : isBullseye ? '#fff2b2' : '#ff3b5c';
+        const burstColor = isBonus ? '#e0a800' : target.type === 'armored' ? '#8a6100' : isBullseye ? '#b8860b' : '#d4a017';
         hitmarkerType = isBullseye ? 'bullseye' : 'normal';
         hitmarkerTimer = isBullseye ? 0.2 : 0.14;
         sfx.playHit(isBonus ? 'bonus' : target.type, isBullseye, true);
@@ -916,12 +916,12 @@
         if (isBonus) label = `+${awarded} ZIP!`;
         else if (isBullseye) label = `+${awarded} CORE!`;
         else if (mult > 1) label = `+${awarded} x${mult}`;
-        addFloatingText(geom.cx, geom.cy - geom.r * 0.85, label, burstColor, isBullseye || isBonus ? 18 : 15, 0.82);
+        addFloatingText(geom.cx, geom.cy - geom.r * 0.85, label, isBullseye || isBonus ? '#7a5400' : '#9a6d00', isBullseye || isBonus ? 18 : 15, 0.82);
 
         if (isBonus) {
           // Small reload reward feel: +2 rounds in active weapon
           ws.ammo = Math.min(w.mag, ws.ammo + 2);
-          addFloatingText(geom.cx, geom.cy - geom.r * 1.45, '+2 AMMO', '#7dffcb', 12, 0.85);
+          addFloatingText(geom.cx, geom.cy - geom.r * 1.45, '+2 AMMO', '#0f766e', 12, 0.85);
         }
 
         if (w.id === 'sniper' && (isBullseye || target.type === 'armored')) {
@@ -934,10 +934,10 @@
         const newMult = getComboInfo(streak).mult;
         if (newMult > prevMult) {
           sfx.playComboUp(newMult);
-          addFloatingText(pointerX, pointerY - 40, `COMBO x${newMult}!`, newMult >= 5 ? '#ff2a85' : '#ffbe0b', 20, 0.9);
+          addFloatingText(pointerX, pointerY - 40, `COMBO x${newMult}!`, newMult >= 5 ? '#7a5400' : '#b8860b', 20, 0.9);
         }
         if (hostileHitCount > 1) {
-          addFloatingText(sx, sy + 24, `PIERCE x${hostileHitCount}!`, '#ff2a85', 16, 0.95);
+          addFloatingText(sx, sy + 24, `PIERCE x${hostileHitCount}!`, '#7a5400', 16, 0.95);
         }
       }
     }
@@ -1286,10 +1286,10 @@
       drawReticle();
     }
 
-    // Overdrive neon border pulse in final 15 seconds
+    // Overdrive border pulse in final 15 seconds
     if (mode === 'playing' && timeLeft <= 15) {
-      const pulse = 0.2 + 0.22 * (0.5 + 0.5 * Math.sin(globalTime * 8));
-      ctx.strokeStyle = `rgba(255, 42, 133, ${pulse})`;
+      const pulse = 0.25 + 0.25 * (0.5 + 0.5 * Math.sin(globalTime * 8));
+      ctx.strokeStyle = `rgba(198, 40, 40, ${pulse})`;
       ctx.lineWidth = 6;
       ctx.strokeRect(3, 3, width - 6, height - 6);
     }
@@ -1298,106 +1298,12 @@
   }
 
   function drawCyberRangeBackdrop() {
-    const horizonY = height * 0.34;
-    const vx = width * 0.5;
-
-    // Deep synth-navy vertical gradient
-    const sky = ctx.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, '#070b1a');
-    sky.addColorStop(0.32, '#101433');
-    sky.addColorStop(0.62, '#0c1026');
-    sky.addColorStop(1, '#060812');
-    ctx.fillStyle = sky;
+    // Pure crisp white background
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle neon horizon glow
-    const glow = ctx.createRadialGradient(vx, horizonY, 20, vx, horizonY, Math.max(width, height) * 0.55);
-    glow.addColorStop(0, 'rgba(255, 42, 133, 0.22)');
-    glow.addColorStop(0.45, 'rgba(0, 240, 255, 0.11)');
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
-
-    // Overhead angled spotlight cones
-    const spots = [0.22, 0.5, 0.78];
-    for (let i = 0; i < spots.length; i++) {
-      const sx = width * spots[i];
-      const sway = Math.sin(globalTime * 0.65 + i * 2.1) * 24;
-      const cone = ctx.createLinearGradient(sx, 0, sx + sway, height * 0.72);
-      const col = i === 1 ? '255, 42, 133' : '0, 240, 255';
-      cone.addColorStop(0, `rgba(${col}, 0.14)`);
-      cone.addColorStop(1, `rgba(${col}, 0)`);
-      ctx.fillStyle = cone;
-      ctx.beginPath();
-      ctx.moveTo(sx - 28, 0);
-      ctx.lineTo(sx + 28, 0);
-      ctx.lineTo(sx + sway + 170, height * 0.78);
-      ctx.lineTo(sx + sway - 170, height * 0.78);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Back cyber wall panel grid
+    // Subtle floating gold dust motes
     ctx.save();
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
-    ctx.lineWidth = 1;
-    const cols = 14;
-    for (let c = 0; c <= cols; c++) {
-      const x = (width / cols) * c;
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, horizonY);
-      ctx.stroke();
-    }
-    for (let r = 1; r <= 4; r++) {
-      const y = (horizonY / 4) * r;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
-    }
-
-    // Distant holographic range pillars
-    ctx.fillStyle = 'rgba(13, 21, 48, 0.72)';
-    const pillars = [0.06, 0.28, 0.72, 0.94];
-    for (const px of pillars) {
-      const x = width * px - 16;
-      ctx.fillRect(x, 0, 32, horizonY);
-      ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
-      ctx.fillRect(x + 15, 0, 2, horizonY);
-      ctx.fillStyle = 'rgba(13, 21, 48, 0.72)';
-    }
-
-    // Horizon neon trim bar
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, horizonY);
-    ctx.lineTo(width, horizonY);
-    ctx.stroke();
-
-    // Perspective glossy floor grid
-    ctx.strokeStyle = 'rgba(110, 180, 255, 0.14)';
-    ctx.lineWidth = 1;
-    const rays = 16;
-    for (let i = -rays / 2; i <= rays / 2; i++) {
-      const bottomX = vx + i * (width / 7.5);
-      ctx.beginPath();
-      ctx.moveTo(vx + i * 38, horizonY);
-      ctx.lineTo(bottomX, height);
-      ctx.stroke();
-    }
-    const rows = 9;
-    for (let r = 1; r <= rows; r++) {
-      const t = Math.pow(r / rows, 1.8);
-      const y = horizonY + t * (height - horizonY);
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
-    }
-
-    // Floating dust motes
     for (const d of ambientDust) {
       ctx.globalAlpha = d.alpha;
       ctx.fillStyle = d.color;
@@ -1412,14 +1318,7 @@
   function drawLaneRail(lane) {
     const y = lane.railY;
     ctx.save();
-    ctx.fillStyle = 'rgba(6, 10, 24, 0.8)';
-    ctx.fillRect(0, y - 5, width, 10);
-
-    const railGrad = ctx.createLinearGradient(0, y, width, y);
-    railGrad.addColorStop(0, 'rgba(0, 240, 255, 0.18)');
-    railGrad.addColorStop(0.5, lane.glowColor.replace(/0\.\d+/, '0.78'));
-    railGrad.addColorStop(1, 'rgba(0, 240, 255, 0.18)');
-    ctx.strokeStyle = railGrad;
+    ctx.strokeStyle = 'rgba(184, 134, 11, 0.35)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, y);
@@ -1432,26 +1331,17 @@
     const y = lane.railY;
     const h = lane.barricadeH;
     ctx.save();
-    const grad = ctx.createLinearGradient(0, y, 0, y + h);
-    grad.addColorStop(0, '#182246');
-    grad.addColorStop(1, '#090d1f');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, y + 2, width, h);
+    // Solid white cover bar so emerging targets appear cleanly from the rail line
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, y + 1, width, h);
 
-    // Glowing lip edge that anchors pop-up cutouts cleanly
-    ctx.strokeStyle = lane.glowColor.replace(/0\.\d+/, '0.58');
-    ctx.lineWidth = 2;
+    // Subtle gold top lip marking the rail edge
+    ctx.strokeStyle = lane.glowColor;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(0, y + 2);
-    ctx.lineTo(width, y + 2);
+    ctx.moveTo(0, y + 1);
+    ctx.lineTo(width, y + 1);
     ctx.stroke();
-
-    // Subtle hazard notch segments
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
-    const segW = 48 * lane.scale;
-    for (let x = 0; x < width; x += segW * 2.2) {
-      ctx.fillRect(x, y + 8, segW, Math.max(4, h * 0.24));
-    }
     ctx.restore();
   }
 
@@ -1476,12 +1366,12 @@
       ctx.translate(-cx, -railY);
     }
 
-    // Bonus zip disc trail
+    // Bonus zip disc golden trail
     if (t.type === 'bonus' && t.trail.length > 1) {
       for (let i = 0; i < t.trail.length; i++) {
         const pt = t.trail[i];
-        const a = (i / t.trail.length) * 0.45;
-        ctx.fillStyle = `rgba(0, 240, 255, ${a})`;
+        const a = (i / t.trail.length) * 0.42;
+        ctx.fillStyle = `rgba(244, 180, 0, ${a})`;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r * 0.45 * (i / t.trail.length), 0, Math.PI * 2);
         ctx.fill();
@@ -1490,7 +1380,7 @@
 
     // Stand/stem
     if (t.type !== 'bonus') {
-      ctx.strokeStyle = t.type === 'civilian' ? 'rgba(125, 255, 203, 0.6)' : 'rgba(200, 220, 255, 0.45)';
+      ctx.strokeStyle = t.type === 'civilian' ? 'rgba(15, 118, 110, 0.55)' : 'rgba(154, 109, 0, 0.65)';
       ctx.lineWidth = Math.max(4, r * 0.16);
       ctx.beginPath();
       ctx.moveTo(cx, railY + 4);
@@ -1498,8 +1388,8 @@
       ctx.stroke();
 
       // Base slider carriage
-      ctx.fillStyle = '#1b284d';
-      ctx.fillRect(cx - r * 0.42, railY - 7, r * 0.84, 10);
+      ctx.fillStyle = t.type === 'civilian' ? '#0f766e' : '#8a6100';
+      ctx.fillRect(cx - r * 0.42, railY - 6, r * 0.84, 8);
     }
 
     if (t.type === 'civilian') {
@@ -1516,7 +1406,7 @@
     if (t.state === 'up' && t.type !== 'bonus') {
       const remain = Math.max(0, 1 - t.timer / t.life);
       ctx.strokeStyle =
-        t.type === 'civilian' ? 'rgba(125, 255, 203, 0.5)' : remain < 0.28 ? '#ffbe0b' : 'rgba(255, 255, 255, 0.35)';
+        t.type === 'civilian' ? 'rgba(15, 118, 110, 0.45)' : remain < 0.28 ? '#c62828' : 'rgba(154, 109, 0, 0.45)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(cx, t.type === 'civilian' ? cy - r * 0.1 : cy, r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * remain);
@@ -1527,13 +1417,17 @@
   }
 
   function drawHostileTarget(cx, cy, r, innerR, bullseyeR, hitFlash) {
-    // Subtle outer glow
-    ctx.shadowColor = '#ff3b5c';
-    ctx.shadowBlur = 16;
+    // Rich metallic gold target disc
+    ctx.shadowColor = 'rgba(184, 134, 11, 0.42)';
+    ctx.shadowBlur = 12;
 
-    // Outer tactical dark disc
-    ctx.fillStyle = hitFlash > 0.2 ? '#ffffff' : '#260b1c';
-    ctx.strokeStyle = '#ff3b5c';
+    const grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    grad.addColorStop(0, '#ffe066');
+    grad.addColorStop(0.5, '#e0a800');
+    grad.addColorStop(1, '#9e6f00');
+
+    ctx.fillStyle = hitFlash > 0.2 ? '#fff8d6' : grad;
+    ctx.strokeStyle = '#7a5400';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -1542,30 +1436,27 @@
 
     ctx.shadowBlur = 0;
 
-    // Mid neon ring
-    ctx.strokeStyle = 'rgba(255, 92, 128, 0.9)';
+    // Inner gleaming ring
+    ctx.strokeStyle = 'rgba(255, 248, 214, 0.92)';
     ctx.lineWidth = Math.max(3, r * 0.14);
     ctx.beginPath();
     ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Bright bullseye core
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowColor = '#ff5e84';
-    ctx.shadowBlur = 10;
+    // Bullseye core
+    ctx.fillStyle = '#fff9db';
     ctx.beginPath();
     ctx.arc(cx, cy, bullseyeR, 0, Math.PI * 2);
     ctx.fill();
-    ctx.shadowBlur = 0;
 
-    ctx.fillStyle = '#ff2a5f';
+    ctx.fillStyle = '#8a5d00';
     ctx.beginPath();
-    ctx.arc(cx, cy, bullseyeR * 0.45, 0, Math.PI * 2);
+    ctx.arc(cx, cy, bullseyeR * 0.48, 0, Math.PI * 2);
     ctx.fill();
 
-    // Crosshair notch ticks
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.lineWidth = 1.5;
+    // Precision crosshair ticks
+    ctx.strokeStyle = 'rgba(122, 84, 0, 0.6)';
+    ctx.lineWidth = 1.6;
     const tIn = r * 0.72;
     const tOut = r * 0.98;
     for (let i = 0; i < 4; i++) {
@@ -1578,11 +1469,17 @@
   }
 
   function drawArmoredTarget(cx, cy, r, innerR, bullseyeR, hp, maxHp, hitFlash) {
-    // Hex shield outer frame
-    ctx.shadowColor = '#ffbe0b';
-    ctx.shadowBlur = 16;
-    ctx.fillStyle = hitFlash > 0.2 ? '#fff8d4' : '#2a1d06';
-    ctx.strokeStyle = hp === 1 ? '#ff7b00' : '#ffbe0b';
+    // Heavy antique-gold hexagon target
+    ctx.shadowColor = 'rgba(122, 84, 0, 0.4)';
+    ctx.shadowBlur = 12;
+
+    const grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    grad.addColorStop(0, hp === 1 ? '#ffd166' : '#f4c430');
+    grad.addColorStop(0.55, '#b8860b');
+    grad.addColorStop(1, '#5e3f00');
+
+    ctx.fillStyle = hitFlash > 0.2 ? '#fff4c2' : grad;
+    ctx.strokeStyle = hp === 1 ? '#a44a00' : '#4a3100';
     ctx.lineWidth = 3.5;
 
     ctx.beginPath();
@@ -1599,22 +1496,22 @@
     ctx.shadowBlur = 0;
 
     // Inner ring
-    ctx.strokeStyle = 'rgba(255, 190, 11, 0.75)';
+    ctx.strokeStyle = 'rgba(255, 244, 194, 0.85)';
     ctx.lineWidth = Math.max(2.5, r * 0.13);
     ctx.beginPath();
     ctx.arc(cx, cy, innerR * 0.95, 0, Math.PI * 2);
     ctx.stroke();
 
     // Core
-    ctx.fillStyle = hp === 1 ? '#ff9f1c' : '#fff7cc';
+    ctx.fillStyle = hp === 1 ? '#ffe082' : '#fff8dc';
     ctx.beginPath();
     ctx.arc(cx, cy, bullseyeR * 0.95, 0, Math.PI * 2);
     ctx.fill();
 
     // Crack lines when damaged
     if (hp < maxHp) {
-      ctx.strokeStyle = '#ff4d00';
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#3b2400';
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(cx - r * 0.55, cy - r * 0.55);
       ctx.lineTo(cx - r * 0.12, cy - r * 0.08);
@@ -1629,7 +1526,7 @@
     for (let i = 0; i < maxHp; i++) {
       const px = cx + (i - (maxHp - 1) / 2) * 14;
       const py = cy - r - 14;
-      ctx.fillStyle = i < hp ? '#ffbe0b' : 'rgba(255, 255, 255, 0.18)';
+      ctx.fillStyle = i < hp ? '#b8860b' : 'rgba(27, 29, 36, 0.18)';
       ctx.fillRect(px - 5, py - 3, 10, 5);
     }
   }
@@ -1638,10 +1535,16 @@
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(globalTime * 2.5);
-    ctx.shadowColor = '#00f0ff';
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = hitFlash > 0.2 ? '#ffffff' : '#08293b';
-    ctx.strokeStyle = '#00f0ff';
+    ctx.shadowColor = 'rgba(244, 180, 0, 0.55)';
+    ctx.shadowBlur = 14;
+
+    const grad = ctx.createLinearGradient(-r, -r, r, r);
+    grad.addColorStop(0, '#fff3a1');
+    grad.addColorStop(0.5, '#f4b400');
+    grad.addColorStop(1, '#b8860b');
+
+    ctx.fillStyle = hitFlash > 0.2 ? '#ffffff' : grad;
+    ctx.strokeStyle = '#7a5400';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(0, -r * 1.15);
@@ -1661,11 +1564,11 @@
   }
 
   function drawCivilianCutout(cx, cy, r, hitFlash, wrongHit) {
-    const strokeCol = wrongHit || hitFlash > 0.25 ? '#ff3b5c' : '#7dffcb';
-    const fillCol = wrongHit ? 'rgba(255, 59, 92, 0.38)' : 'rgba(28, 128, 108, 0.72)';
+    const strokeCol = wrongHit || hitFlash > 0.25 ? '#c62828' : '#0f766e';
+    const fillCol = wrongHit ? 'rgba(198, 40, 40, 0.22)' : '#d9f5f0';
 
-    ctx.shadowColor = strokeCol;
-    ctx.shadowBlur = 14;
+    ctx.shadowColor = 'rgba(15, 118, 110, 0.2)';
+    ctx.shadowBlur = 8;
     ctx.fillStyle = fillCol;
     ctx.strokeStyle = strokeCol;
     ctx.lineWidth = 2.6;
@@ -1691,7 +1594,7 @@
     ctx.shadowBlur = 0;
 
     // Friendly badge label
-    ctx.fillStyle = '#effffa';
+    ctx.fillStyle = wrongHit ? '#c62828' : '#0b4f4a';
     ctx.font = `700 ${Math.max(9, Math.round(r * 0.32))}px Consolas, monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1778,8 +1681,11 @@
       ctx.globalAlpha = Math.max(0, sh.life / 0.75);
       ctx.translate(sh.x, sh.y);
       ctx.rotate(sh.rot);
-      ctx.fillStyle = '#ffd166';
+      ctx.fillStyle = '#d4a017';
       ctx.fillRect(-4, -2, 8, 4);
+      ctx.strokeStyle = '#7a5400';
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(-4, -2, 8, 4);
       ctx.restore();
     }
   }
@@ -1792,8 +1698,8 @@
       ctx.font = `800 ${ft.size}px "Bahnschrift", "Segoe UI", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-      ctx.shadowBlur = 8;
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+      ctx.shadowBlur = 4;
       ctx.fillStyle = ft.color;
       ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();
@@ -1813,12 +1719,12 @@
     ctx.translate(baseX, baseY);
     ctx.rotate(angle - (ws.reloading ? 0.38 : 0));
 
-    // Gun body silhouette styled per weapon
-    ctx.fillStyle = '#0e152c';
+    // Sleek dark-slate & gold gun silhouette for high contrast on white
+    ctx.fillStyle = '#20242e';
     ctx.strokeStyle = w.color;
     ctx.lineWidth = 2.4;
-    ctx.shadowColor = w.color;
-    ctx.shadowBlur = 12;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
+    ctx.shadowBlur = 10;
 
     if (w.id === 'pistol') {
       ctx.beginPath();
@@ -1882,7 +1788,7 @@
     if (w.id === 'sniper' && !ws.reloading) {
       const mx = width * 0.72 + (pointerX - width * 0.5) * 0.28;
       const my = height * 0.88 + (pointerY - height * 0.5) * 0.12;
-      ctx.strokeStyle = 'rgba(255, 42, 133, 0.22)';
+      ctx.strokeStyle = 'rgba(122, 84, 0, 0.28)';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([8, 8]);
       ctx.beginPath();
@@ -1899,27 +1805,27 @@
 
     // Reload radial progress ring around crosshair
     if (ws.reloading) {
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.strokeStyle = 'rgba(27, 29, 36, 0.18)';
       ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.arc(0, 0, 24, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = '#ffbe0b';
+      ctx.strokeStyle = '#c99300';
       ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ws.reloadProgress);
       ctx.stroke();
 
-      ctx.fillStyle = '#ffbe0b';
+      ctx.fillStyle = '#7a5400';
       ctx.font = '700 10px Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.fillText('RELOAD', 0, 38);
     } else {
       // Diegetic mini ammo arc under reticle
       const ammoRatio = ws.ammo / w.mag;
-      ctx.strokeStyle = ws.ammo === 0 ? '#ff3b5c' : w.color;
-      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = ws.ammo === 0 ? '#c62828' : w.color;
+      ctx.globalAlpha = 0.6;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(0, 0, 21, Math.PI * 0.2, Math.PI * 0.2 + Math.PI * 0.6 * ammoRatio);
@@ -1929,9 +1835,8 @@
 
     // Crosshair lines
     ctx.strokeStyle = w.color;
-    ctx.lineWidth = 2;
-    ctx.shadowColor = w.color;
-    ctx.shadowBlur = 8;
+    ctx.lineWidth = 2.2;
+    ctx.shadowBlur = 0;
 
     ctx.beginPath();
     ctx.moveTo(-gap - len, 0);
@@ -1954,24 +1859,23 @@
       ctx.stroke();
     }
 
-    // Center dot
-    ctx.fillStyle = '#ffffff';
+    // Center dot (dark for crisp visibility on pure white)
+    ctx.fillStyle = '#1b1d24';
     ctx.beginPath();
-    ctx.arc(0, 0, w.id === 'sniper' ? 2.5 : 2, 0, Math.PI * 2);
+    ctx.arc(0, 0, w.id === 'sniper' ? 2.5 : 2.2, 0, Math.PI * 2);
     ctx.fill();
 
     // Hitmarker diagonal ticks
     if (hitmarkerTimer > 0) {
       const col =
         hitmarkerType === 'civilian'
-          ? '#ff3b5c'
+          ? '#c62828'
           : hitmarkerType === 'bullseye'
-            ? '#fff3a1'
+            ? '#7a5400'
             : hitmarkerType === 'armor'
-              ? '#ffbe0b'
-              : '#ffffff';
+              ? '#c98a00'
+              : '#1b1d24';
       ctx.strokeStyle = col;
-      ctx.shadowColor = col;
       ctx.lineWidth = 2.6;
       const hmIn = 6;
       const hmOut = hitmarkerType === 'bullseye' ? 18 : 14;

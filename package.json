@@ -1,0 +1,22 @@
+{
+  "name": "gun-shooting-game",
+  "version": "1.0.0",
+  "description": "2D arcade-style shooting gallery game with white & gold theme, 3 weapons, reload mechanics, and combo multipliers.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "check": "node --check game.js && node --check server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bonasisuresh/gun-shooting-game.git"
+  },
+  "keywords": [
+    "game",
+    "canvas",
+    "shooting-gallery",
+    "arcade"
+  ],
+  "license": "MIT"
+}
