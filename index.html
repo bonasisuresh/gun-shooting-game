@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEON RANGE // 60</title>
+  <title>suresh game // 60</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <div id="game-shell">
     <canvas id="game-canvas" aria-label="Neon Range shooting gallery"></canvas>
@@ -45,21 +47,23 @@
         </div>
         <div class="hud-actions">
           <button id="btn-mute" class="icon-btn" type="button" title="Toggle Audio (M)" aria-label="Toggle Audio">
-            <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <path d="M11 5L6 9H2v6h4l5 4V5z" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
             </svg>
-            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-              <line x1="23" y1="9" x2="17" y2="15"/>
-              <line x1="17" y1="9" x2="23" y2="15"/>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none"
+              stroke="currentColor" stroke-width="2">
+              <path d="M11 5L6 9H2v6h4l5 4V5z" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
             </svg>
           </button>
           <button id="btn-pause" class="icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause Game">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
-              <line x1="8" y1="5" x2="8" y2="19"/>
-              <line x1="16" y1="5" x2="16" y2="19"/>
+              <line x1="8" y1="5" x2="8" y2="19" />
+              <line x1="16" y1="5" x2="16" y2="19" />
             </svg>
           </button>
         </div>
@@ -81,7 +85,9 @@
               <span class="weapon-max">/12</span>
             </div>
           </div>
-          <div class="weapon-bar"><div class="weapon-bar-fill" id="wbar-0"></div></div>
+          <div class="weapon-bar">
+            <div class="weapon-bar-fill" id="wbar-0"></div>
+          </div>
         </button>
 
         <button class="weapon-slot" data-weapon="1" type="button">
@@ -96,7 +102,9 @@
               <span class="weapon-max">/30</span>
             </div>
           </div>
-          <div class="weapon-bar"><div class="weapon-bar-fill" id="wbar-1"></div></div>
+          <div class="weapon-bar">
+            <div class="weapon-bar-fill" id="wbar-1"></div>
+          </div>
         </button>
 
         <button class="weapon-slot" data-weapon="2" type="button">
@@ -111,7 +119,9 @@
               <span class="weapon-max">/5</span>
             </div>
           </div>
-          <div class="weapon-bar"><div class="weapon-bar-fill" id="wbar-2"></div></div>
+          <div class="weapon-bar">
+            <div class="weapon-bar-fill" id="wbar-2"></div>
+          </div>
         </button>
       </div>
       <div class="hud-hint-strip">
@@ -125,7 +135,7 @@
     <section id="overlay-menu" class="overlay">
       <div class="panel menu-panel">
         <div class="badge-top">CYBER SHOOTING GALLERY</div>
-        <h1 class="game-title">NEON <span>RANGE</span></h1>
+        <h1 class="game-title">SURESH<span>GAME</span></h1>
         <p class="subtitle">60 seconds. Zero hesitation. Spare the civilians.</p>
 
         <div class="legend-grid">
@@ -201,11 +211,13 @@
         <form id="auth-form" class="auth-form">
           <label class="field-group">
             <span>PLAYER ID OR EMAIL</span>
-            <input id="auth-id" type="text" autocomplete="username" placeholder="e.g. vip01 or name@email.com" required />
+            <input id="auth-id" type="text" autocomplete="username" placeholder="e.g. vip01 or name@email.com"
+              required />
           </label>
           <label class="field-group">
             <span>PASSWORD</span>
-            <input id="auth-password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="Enter password"
+              required />
           </label>
           <div id="auth-error" class="auth-error hidden" role="alert"></div>
           <div class="menu-cta-row">
@@ -297,4 +309,5 @@
   <script src="supabase-config.js"></script>
   <script src="game.js"></script>
 </body>
+
 </html>
