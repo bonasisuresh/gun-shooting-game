@@ -25,6 +25,15 @@ A 2D arcade-style shooting gallery built with **HTML5 Canvas, CSS, and vanilla J
 | Pause / Resume | `P` or `Esc` |
 | Toggle Audio | `M` |
 
+## Game Modes & Supabase High Mode
+- **Normal Mode**: Open to everyone — no login required.
+- **High Mode**: Restricted to authorized users via **ID & Password** using Supabase (`1.5x` points, up to `x8` combo multiplier, faster targets, and `−250` civilian penalty).
+
+### Connect Your Supabase Database
+1. Open **Supabase → SQL Editor** and run `supabase-setup.sql` to create the `high_mode_access` table and login RPC functions.
+2. In **Supabase → Table Editor → `high_mode_access`**, insert `(player_id, password)` rows for each person who should have High Mode access.
+3. Open `supabase-config.js` and verify your **Project URL** and **anon / publishable key**.
+
 ## Run Locally
 Start the local dev server with Node/npm:
 

@@ -22,7 +22,10 @@
       </div>
 
       <div class="hud-card timer-card" id="timer-card">
-        <span class="hud-label">TIME</span>
+        <div class="timer-top-row">
+          <span class="hud-label">TIME</span>
+          <span id="hud-mode-badge" class="mode-badge hidden">HIGH MODE</span>
+        </div>
         <span id="hud-time" class="hud-value timer-value">60.0</span>
         <div class="timer-track">
           <div id="timer-fill" class="timer-fill"></div>
@@ -163,6 +166,22 @@
           <span class="wp-chip c-neutral"><b>R / RMB</b> Reload</span>
         </div>
 
+        <div class="mode-selector" role="group" aria-label="Game Mode">
+          <button id="btn-mode-normal" class="mode-btn active" type="button">
+            <strong>NORMAL MODE</strong>
+            <span>Open to all players</span>
+          </button>
+          <button id="btn-mode-high" class="mode-btn" type="button">
+            <strong>HIGH MODE <span id="high-lock-icon">🔒</span></strong>
+            <span id="high-mode-sub">ID &amp; Password required</span>
+          </button>
+        </div>
+
+        <div id="auth-user-bar" class="auth-user-bar hidden">
+          <span>HIGH MODE ACCESS: <strong id="auth-user-label">VIP</strong></span>
+          <button id="btn-logout" class="btn-link" type="button">Sign out</button>
+        </div>
+
         <div class="menu-cta-row">
           <button id="btn-start" class="btn-primary" type="button">START MISSION</button>
           <div class="best-box">
@@ -170,6 +189,30 @@
             <strong id="menu-best">0</strong>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- High Mode Login Overlay -->
+    <section id="overlay-auth" class="overlay hidden">
+      <div class="panel auth-panel">
+        <div class="badge-top">RESTRICTED ACCESS</div>
+        <h2 class="panel-title">HIGH MODE LOGIN</h2>
+        <p class="subtitle">Authorized members only. Sign in with your Supabase ID &amp; password.</p>
+        <form id="auth-form" class="auth-form">
+          <label class="field-group">
+            <span>PLAYER ID OR EMAIL</span>
+            <input id="auth-id" type="text" autocomplete="username" placeholder="e.g. vip01 or name@email.com" required />
+          </label>
+          <label class="field-group">
+            <span>PASSWORD</span>
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+          </label>
+          <div id="auth-error" class="auth-error hidden" role="alert"></div>
+          <div class="menu-cta-row">
+            <button id="btn-auth-submit" class="btn-primary" type="submit">UNLOCK HIGH MODE</button>
+            <button id="btn-auth-cancel" class="btn-secondary" type="button">CANCEL</button>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -226,6 +269,22 @@
           </div>
         </div>
 
+        <div class="mode-selector" role="group" aria-label="Game Mode">
+          <button id="btn-mode-normal" class="mode-btn active" type="button">
+            <strong>NORMAL MODE</strong>
+            <span>Open to all players</span>
+          </button>
+          <button id="btn-mode-high" class="mode-btn" type="button">
+            <strong>HIGH MODE <span id="high-lock-icon">🔒</span></strong>
+            <span id="high-mode-sub">ID &amp; Password required</span>
+          </button>
+        </div>
+
+        <div id="auth-user-bar" class="auth-user-bar hidden">
+          <span>HIGH MODE ACCESS: <strong id="auth-user-label">VIP</strong></span>
+          <button id="btn-logout" class="btn-link" type="button">Sign out</button>
+        </div>
+
         <div class="menu-cta-row">
           <button id="btn-play-again" class="btn-primary" type="button">PLAY AGAIN</button>
           <button id="btn-menu-over" class="btn-secondary" type="button">MENU</button>
@@ -234,6 +293,8 @@
     </section>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 
   const ROUND_DURATION = 60;
   const BEST_SCORE_KEY = 'neon_range_best_v1';
+  const HIGH_BEST_SCORE_KEY = 'neon_range_high_best_v1';
 
   const WEAPONS = [
     {
@@ -73,6 +74,17 @@
     { mult: 3, min: 6 },
     { mult: 4, min: 10 },
     { mult: 5, min: 15 },
+  ];
+
+  const HIGH_COMBO_TIERS = [
+    { mult: 1, min: 0 },
+    { mult: 2, min: 3 },
+    { mult: 3, min: 6 },
+    { mult: 4, min: 10 },
+    { mult: 5, min: 15 },
+    { mult: 6, min: 20 },
+    { mult: 7, min: 25 },
+    { mult: 8, min: 32 },
   ];
 
   // Procedural Web Audio sound engine
@@ -279,9 +291,26 @@
   ];
 
   const overlayMenu = document.getElementById('overlay-menu');
+  const overlayAuth = document.getElementById('overlay-auth');
   const overlayPause = document.getElementById('overlay-pause');
   const overlayGameover = document.getElementById('overlay-gameover');
   const menuBest = document.getElementById('menu-best');
+  const hudModeBadge = document.getElementById('hud-mode-badge');
+
+  const btnModeNormal = document.getElementById('btn-mode-normal');
+  const btnModeHigh = document.getElementById('btn-mode-high');
+  const highLockIcon = document.getElementById('high-lock-icon');
+  const highModeSub = document.getElementById('high-mode-sub');
+  const authUserBar = document.getElementById('auth-user-bar');
+  const authUserLabel = document.getElementById('auth-user-label');
+  const btnLogout = document.getElementById('btn-logout');
+
+  const authForm = document.getElementById('auth-form');
+  const authIdInput = document.getElementById('auth-id');
+  const authPassInput = document.getElementById('auth-password');
+  const authErrorEl = document.getElementById('auth-error');
+  const btnAuthSubmit = document.getElementById('btn-auth-submit');
+  const btnAuthCancel = document.getElementById('btn-auth-cancel');
 
   const btnStart = document.getElementById('btn-start');
   const btnPause = document.getElementById('btn-pause');
@@ -313,7 +342,13 @@
   let ambientDust = [];
 
   let mode = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
-  let bestScore = loadBestScore();
+  let gameMode = 'normal'; // 'normal' | 'high'
+  let highModeUnlocked = false;
+  let highUser = null; // { id, label }
+  let sbClient = null;
+
+  let bestScore = loadScore(BEST_SCORE_KEY);
+  let highBestScore = loadScore(HIGH_BEST_SCORE_KEY);
   menuBest.textContent = bestScore.toLocaleString();
   hudBestInline.textContent = `BEST ${bestScore.toLocaleString()}`;
 
@@ -361,9 +396,9 @@
   let lastFrameTime = performance.now();
   let globalTime = 0;
 
-  function loadBestScore() {
+  function loadScore(key) {
     try {
-      const raw = localStorage.getItem(BEST_SCORE_KEY);
+      const raw = localStorage.getItem(key);
       const val = parseInt(raw || '0', 10);
       return Number.isFinite(val) && val > 0 ? val : 0;
     } catch {
@@ -371,12 +406,82 @@
     }
   }
 
-  function saveBestScore(val) {
+  function saveScore(key, val) {
     try {
-      localStorage.setItem(BEST_SCORE_KEY, String(val));
+      localStorage.setItem(key, String(val));
     } catch {
       // Ignore storage errors
     }
+  }
+
+  function getActiveBest() {
+    return gameMode === 'high' ? highBestScore : bestScore;
+  }
+
+  function initSupabase() {
+    const cfg = window.SUPABASE_CONFIG;
+    if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase || typeof window.supabase.createClient !== 'function') {
+      updateModeUI();
+      return;
+    }
+    try {
+      sbClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+    } catch {
+      sbClient = null;
+    }
+    updateModeUI();
+  }
+
+  async function syncHighScoreToSupabase(newBest) {
+    if (!sbClient || !highUser) return;
+    try {
+      await sbClient.rpc('save_high_mode_score', {
+        p_id: highUser.id,
+        p_password: highUser.password,
+        p_score: newBest,
+      });
+    } catch {
+      // Non-fatal if offline or function missing
+    }
+  }
+
+  function updateModeUI() {
+    if (!highModeUnlocked && gameMode === 'high') {
+      gameMode = 'normal';
+    }
+    const isHigh = gameMode === 'high';
+    btnModeNormal.classList.toggle('active', !isHigh);
+    btnModeHigh.classList.toggle('active', isHigh);
+    btnModeHigh.classList.toggle('high-active', isHigh);
+
+    highLockIcon.textContent = highModeUnlocked ? '🔓' : '🔒';
+    highModeSub.textContent = highModeUnlocked
+      ? '1.5x pts · x8 combo · Fast targets'
+      : 'ID & Password required';
+
+    authUserBar.classList.toggle('hidden', !highModeUnlocked);
+    if (highUser) authUserLabel.textContent = highUser.label.toUpperCase();
+
+    const activeBest = getActiveBest();
+    menuBest.textContent = activeBest.toLocaleString();
+    hudBestInline.textContent = `BEST ${activeBest.toLocaleString()}`;
+    hudModeBadge.classList.toggle('hidden', !isHigh);
+  }
+
+  function showAuthError(msg) {
+    authErrorEl.textContent = msg;
+    authErrorEl.classList.remove('hidden');
+  }
+
+  function openAuthModal() {
+    authErrorEl.classList.add('hidden');
+    authPassInput.value = '';
+    overlayAuth.classList.remove('hidden');
+    setTimeout(() => authIdInput.focus(), 30);
+  }
+
+  function closeAuthModal() {
+    overlayAuth.classList.add('hidden');
   }
 
   function initWeaponStates() {
@@ -442,15 +547,16 @@
   }
 
   function getComboInfo(currentStreak) {
+    const tiers = gameMode === 'high' ? HIGH_COMBO_TIERS : COMBO_TIERS;
     let tierIdx = 0;
-    for (let i = COMBO_TIERS.length - 1; i >= 0; i--) {
-      if (currentStreak >= COMBO_TIERS[i].min) {
+    for (let i = tiers.length - 1; i >= 0; i--) {
+      if (currentStreak >= tiers[i].min) {
         tierIdx = i;
         break;
       }
     }
-    const tier = COMBO_TIERS[tierIdx];
-    const next = COMBO_TIERS[tierIdx + 1];
+    const tier = tiers[tierIdx];
+    const next = tiers[tierIdx + 1];
     let progress = 1;
     if (next) {
       progress = (currentStreak - tier.min) / (next.min - tier.min);
@@ -464,12 +570,13 @@
 
   function spawnTarget(forceType = null, forceLane = null, attract = false) {
     const progress = attract ? 0.35 : Math.min(1, elapsed / ROUND_DURATION);
+    const isHigh = !attract && gameMode === 'high';
 
     let type = forceType;
     if (!type) {
       const r = Math.random();
-      const civChance = attract ? 0.2 : 0.19 + progress * 0.06;
-      const armorChance = attract ? 0.16 : 0.12 + progress * 0.14;
+      const civChance = attract ? 0.2 : (isHigh ? 0.25 : 0.19) + progress * 0.06;
+      const armorChance = attract ? 0.16 : (isHigh ? 0.24 : 0.12) + progress * 0.14;
       if (r < civChance) type = 'civilian';
       else if (r < civChance + armorChance) type = 'armored';
       else type = 'hostile';
@@ -527,7 +634,11 @@
       }
     }
 
-    const speedBase = (type === 'bonus' ? 320 : 85 + progress * 90) * lane.speedMult * (0.85 + Math.random() * 0.38);
+    const speedBase =
+      (type === 'bonus' ? 320 : 85 + progress * 90) *
+      lane.speedMult *
+      (0.85 + Math.random() * 0.38) *
+      (isHigh ? 1.38 : 1);
     const radius =
       type === 'bonus'
         ? lane.baseRadius * 0.72
@@ -539,13 +650,15 @@
 
     const maxHp = type === 'armored' ? 2 : 1;
     const baseLife =
-      type === 'bonus'
+      (type === 'bonus'
         ? 9
         : type === 'civilian'
           ? 2.2 + Math.random() * 1.3 - progress * 0.35
           : type === 'armored'
             ? 3.8 + Math.random() * 1.4 - progress * 0.65
-            : 3.1 + Math.random() * 1.6 - progress * 0.85;
+            : 3.1 + Math.random() * 1.6 - progress * 0.85) * (isHigh ? 0.76 : 1);
+    const basePts =
+      type === 'bonus' ? 350 : type === 'armored' ? 250 : laneIdx === 0 ? 150 : laneIdx === 1 ? 120 : 100;
 
     targets.push({
       id: Math.random().toString(36).slice(2),
@@ -566,7 +679,7 @@
       bobPhase: Math.random() * Math.PI * 2,
       hitFlash: 0,
       wobble: 0,
-      points: type === 'bonus' ? 350 : type === 'armored' ? 250 : laneIdx === 0 ? 150 : laneIdx === 1 ? 120 : 100,
+      points: isHigh ? Math.round(basePts * 1.5) : basePts,
       hitBy: false,
       wrongHit: false,
       trail: [],
@@ -590,6 +703,12 @@
   }
 
   function startGame() {
+    if (gameMode === 'high' && !highModeUnlocked) {
+      gameMode = 'normal';
+      updateModeUI();
+      openAuthModal();
+      return;
+    }
     sfx.unlock();
     mode = 'playing';
     timeLeft = ROUND_DURATION;
@@ -634,11 +753,13 @@
     spawnTarget('hostile', 0);
 
     overlayMenu.classList.add('hidden');
+    overlayAuth.classList.add('hidden');
     overlayPause.classList.add('hidden');
     overlayGameover.classList.add('hidden');
     hudTop.classList.remove('hidden');
     hudBottom.classList.remove('hidden');
     shell.classList.add('playing');
+    updateModeUI();
 
     updateHUD();
   }
@@ -676,7 +797,7 @@
     hudBottom.classList.add('hidden');
     overlayMenu.classList.remove('hidden');
     shell.classList.remove('playing');
-    menuBest.textContent = bestScore.toLocaleString();
+    updateModeUI();
     spawnTarget('hostile', 0, true);
     spawnTarget('armored', 1, true);
     spawnTarget('civilian', 2, true);
@@ -687,10 +808,17 @@
     mouseDown = false;
     sfx.playRoundEnd();
 
-    const isNewBest = score > bestScore;
+    const currentBest = getActiveBest();
+    const isNewBest = score > currentBest;
     if (isNewBest) {
-      bestScore = score;
-      saveBestScore(bestScore);
+      if (gameMode === 'high') {
+        highBestScore = score;
+        saveScore(HIGH_BEST_SCORE_KEY, highBestScore);
+        syncHighScoreToSupabase(highBestScore);
+      } else {
+        bestScore = score;
+        saveScore(BEST_SCORE_KEY, bestScore);
+      }
     }
 
     const acc = shotsFired > 0 ? Math.round((shotsHit / shotsFired) * 100) : 0;
@@ -711,7 +839,7 @@
     hudBottom.classList.add('hidden');
     overlayGameover.classList.remove('hidden');
     shell.classList.remove('playing');
-    hudBestInline.textContent = `BEST ${bestScore.toLocaleString()}`;
+    updateModeUI();
   }
 
   function getGrade(s) {
@@ -842,10 +970,11 @@
       for (const h of hits) {
         const { target, isBullseye, geom } = h;
         if (target.type === 'civilian') {
+          const penalty = gameMode === 'high' ? 250 : 150;
           hitCivilian = true;
           civiliansHit += 1;
           streak = 0;
-          score = Math.max(0, score - 150);
+          score = Math.max(0, score - penalty);
           target.wrongHit = true;
           target.state = 'falling';
           target.hitFlash = 1;
@@ -856,7 +985,7 @@
           sfx.playHit('civilian', false, false);
           spawnParticles(sx, sy, '#c62828', 18, 220, 0.52);
           shockwaves.push({ x: geom.cx, y: geom.cy, r: 8, maxR: geom.r * 2.1, color: '#c62828', life: 0.28, maxLife: 0.28 });
-          addFloatingText(geom.cx, geom.cy - geom.r - 10, '−150 CIVILIAN!', '#c62828', 17, 0.95);
+          addFloatingText(geom.cx, geom.cy - geom.r - 10, `−${penalty} CIVILIAN!`, '#c62828', 17, 0.95);
           continue;
         }
 
@@ -1014,7 +1143,7 @@
   function updateHUD() {
     hudScore.textContent = score.toLocaleString();
     scoreCard.classList.toggle('bump', scoreBumpTimer > 0);
-    hudBestInline.textContent = `BEST ${Math.max(bestScore, score).toLocaleString()}`;
+    hudBestInline.textContent = `BEST ${Math.max(getActiveBest(), score).toLocaleString()}`;
 
     const displayTime = Math.max(0, timeLeft);
     hudTime.textContent = displayTime.toFixed(1);
@@ -1135,23 +1264,28 @@
 
     // Dynamic spawn pacing over the 60s round
     const progress = Math.min(1, elapsed / ROUND_DURATION);
-    const maxTargets = progress < 0.33 ? 5 : progress < 0.68 ? 6 : 8;
-    const minInterval = progress < 0.33 ? 0.92 : progress < 0.68 ? 0.68 : 0.48;
+    const isHigh = gameMode === 'high';
+    const maxTargets = isHigh
+      ? (progress < 0.3 ? 7 : progress < 0.65 ? 8 : 10)
+      : (progress < 0.33 ? 5 : progress < 0.68 ? 6 : 8);
+    const minInterval = isHigh
+      ? (progress < 0.3 ? 0.68 : progress < 0.65 ? 0.48 : 0.34)
+      : (progress < 0.33 ? 0.92 : progress < 0.68 ? 0.68 : 0.48);
 
     spawnTimer -= dt;
     const activeCount = targets.filter((t) => t.state !== 'down').length;
     if (spawnTimer <= 0 && activeCount < maxTargets) {
       spawnTarget();
       spawnTimer = minInterval * (0.72 + Math.random() * 0.55);
-    } else if (activeCount < 2) {
+    } else if (activeCount < (isHigh ? 3 : 2)) {
       spawnTarget();
-      spawnTimer = 0.45;
+      spawnTimer = 0.4;
     }
 
     bonusTimer -= dt;
     if (bonusTimer <= 0) {
       spawnTarget('bonus', 0);
-      bonusTimer = 9 + Math.random() * 5;
+      bonusTimer = isHigh ? 5.5 + Math.random() * 3.5 : 9 + Math.random() * 5;
     }
 
     updateTargets(dt, false);
@@ -1942,6 +2076,10 @@
   }, { passive: true });
 
   window.addEventListener('keydown', (e) => {
+    if (!overlayAuth.classList.contains('hidden')) {
+      if (e.key === 'Escape') closeAuthModal();
+      return;
+    }
     const k = e.key.toLowerCase();
     if (k === 'm') {
       toggleMute();
@@ -1989,6 +2127,80 @@
 
   btnStart.addEventListener('click', startGame);
   btnPlayAgain.addEventListener('click', startGame);
+
+  btnModeNormal.addEventListener('click', () => {
+    gameMode = 'normal';
+    updateModeUI();
+  });
+
+  btnModeHigh.addEventListener('click', () => {
+    if (highModeUnlocked) {
+      gameMode = 'high';
+      updateModeUI();
+    } else {
+      openAuthModal();
+    }
+  });
+
+  btnAuthCancel.addEventListener('click', closeAuthModal);
+
+  btnLogout.addEventListener('click', () => {
+    highModeUnlocked = false;
+    highUser = null;
+    if (gameMode === 'high') gameMode = 'normal';
+    updateModeUI();
+  });
+
+  authForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    authErrorEl.classList.add('hidden');
+
+    if (!sbClient) {
+      showAuthError('Supabase is not configured yet. Add url and anonKey in supabase-config.js.');
+      return;
+    }
+
+    const rawId = authIdInput.value.trim();
+    const password = authPassInput.value;
+    if (!rawId || !password) {
+      showAuthError('Please enter your ID and password.');
+      return;
+    }
+
+    btnAuthSubmit.disabled = true;
+    btnAuthSubmit.textContent = 'VERIFYING...';
+    try {
+      const { data, error } = await sbClient.rpc('verify_high_mode_login', {
+        p_id: rawId,
+        p_password: password,
+      });
+      if (error) {
+        showAuthError(error.message || 'Database check failed. Run supabase-setup.sql first.');
+        return;
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row || !row.allowed) {
+        showAuthError('Invalid ID or password.');
+        return;
+      }
+
+      highModeUnlocked = true;
+      highUser = { id: row.player_id, password, label: row.player_id };
+      const remoteBest = Number(row.best_high_score) || 0;
+      if (remoteBest > highBestScore) {
+        highBestScore = remoteBest;
+        saveScore(HIGH_BEST_SCORE_KEY, highBestScore);
+      }
+      gameMode = 'high';
+      updateModeUI();
+      closeAuthModal();
+    } catch {
+      showAuthError('Unable to reach Supabase right now.');
+    } finally {
+      btnAuthSubmit.disabled = false;
+      btnAuthSubmit.textContent = 'UNLOCK HIGH MODE';
+    }
+  });
   btnPause.addEventListener('click', (e) => {
     e.stopPropagation();
     pauseGame();
@@ -2011,6 +2223,7 @@
   // Boot
   resize();
   initWeaponStates();
+  initSupabase();
   spawnTarget('hostile', 0, true);
   spawnTarget('armored', 1, true);
   spawnTarget('civilian', 2, true);
